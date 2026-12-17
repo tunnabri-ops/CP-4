@@ -1,0 +1,23 @@
+:root {
+  --cp-primary: #7c3aed;
+  --cp-secondary: #db4cd6;
+  --cp-accent: #9feb1f;
+  --cp-success: #2c9658;
+  --cp-warning: #da8e0b;
+  --cp-danger: #d32e22;
+  --cp-background: #faf9fb;
+  --cp-surface: #efedf3;
+  --cp-ink: #1c1429;
+  --cp-muted: #6d5c8a;
+  --cp-primary-50: #f6f2fd;
+  --cp-primary-100: #eae1fa;
+  --cp-primary-200: #d5c2f5;
+  --cp-primary-300: #b696ed;
+  --cp-primary-400: #9262e4;
+  --cp-primary-500: #691af0;
+  --cp-primary-600: #530dc9;
+  --cp-primary-700: #410b9e;
+  --cp-primary-800: #310877;
+  --cp-primary-900: #210551;
+  --cp-primary-950: #160435;
+}
