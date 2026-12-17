@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP-4 — palette from one colour</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#0f1115;color:#e8eaed}
+  header{padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  h1{font-size:20px;margin:0} p.sub{margin:0;color:#9aa3ad}
+  input[type=color]{width:56px;height:40px;border:0;background:none;cursor:pointer}
+  input[type=text]{background:#1a1e26;color:#e8eaed;border:1px solid #333a45;border-radius:8px;padding:10px 12px;font-family:monospace}
+  main{padding:0 24px 32px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .card{border-radius:12px;overflow:hidden;background:#1a1e26;cursor:pointer;border:1px solid #262c36}
+  .chip{height:84px} .meta{padding:10px 12px;font-size:13px}
+  .meta b{display:block} .meta span{color:#9aa3ad;font-family:monospace}
+  h2{font-size:15px;margin:28px 0 12px;color:#c6ccd4}
+  .scale{display:flex;border-radius:12px;overflow:hidden}
+  .scale div{flex:1;height:72px;display:flex;align-items:flex-end;justify-content:center;font-size:11px;padding-bottom:6px;font-family:monospace}
+  pre{background:#1a1e26;border:1px solid #262c36;border-radius:12px;padding:16px;overflow:auto;font-size:13px}
+  select,button{background:#1a1e26;color:#e8eaed;border:1px solid #333a45;border-radius:8px;padding:9px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>CP-4</h1><p class="sub">One colour in, a complete palette out. Click any swatch to copy its hex.</p></div>
+  <input type="color" id="picker" value="#2563eb">
+  <input type="text" id="seed" value="#2563eb" size="10">
+  <select id="format"><option>css</option><option>tailwind</option><option>json</option><option>svg</option><option>md</option></select>
+  <button id="copyExport">Copy export</button>
+</header>
+<main>
+  <h2>Roles</h2><div class="grid" id="roles"></div>
+  <h2>Scale 50–950</h2><div class="scale" id="scale"></div>
+  <h2>Harmonies</h2><div id="harmonies"></div>
+  <h2>Export</h2><pre id="export"></pre>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+async function load() {
+  const seed = $('seed').value.trim();
+  const res = await fetch('/api/palette?seed=' + encodeURIComponent(seed));
+  const p = await res.json();
+  if (p.error) { $('export').textContent = p.error; return; }
+  $('roles').innerHTML = Object.entries(p.roles).map(([role, c]) =>
+    `<div class="card" data-hex="${c.hex}"><div class="chip" style="background:${c.hex}"></div>
+     <div class="meta"><b>${role}</b><span>${c.hex} · ${c.name}</span><br><span>on white ${c.onWhite} · on black ${c.onBlack}</span></div></div>`).join('');
+  $('scale').innerHTML = p.scale.map(s =>
+    `<div data-hex="${s.hex}" style="background:${s.hex};color:${s.textOnIt}">${s.step}</div>`).join('');
+  $('harmonies').innerHTML = Object.entries(p.harmonies).map(([kind, list]) =>
+    `<h2>${kind}</h2><div class="grid">${list.map(c =>
+      `<div class="card" data-hex="${c.hex}"><div class="chip" style="background:${c.hex}"></div>
+       <div class="meta"><b>${c.hex}</b><span>${c.name}</span></div></div>`).join('')}</div>`).join('');
+  const ex = await fetch('/api/export?seed=' + encodeURIComponent(seed) + '&format=' + $('format').value);
+  $('export').textContent = await ex.text();
+  document.querySelectorAll('[data-hex]').forEach(el =>
+    el.addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText(el.dataset.hex)));
+}
+$('picker').addEventListener('input', e => { $('seed').value = e.target.value; load(); });
+$('seed').addEventListener('change', load);
+$('format').addEventListener('change', load);
+$('copyExport').addEventListener('click', () => navigator.clipboard && navigator.clipboard.writeText($('export').textContent));
+load();
+</script>
+</body>
+</html>
